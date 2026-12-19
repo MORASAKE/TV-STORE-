@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV STORE</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-hover: #1b2230;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #93a0b4;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
+    }
+
+    .count-pill {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 44px 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 16px;
+    }
+
+    /* App List */
+    .app-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+    }
+
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      text-align: right;
+      width: 100%;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .app-card:hover,
+    .app-card:focus-visible {
+      outline: none;
+      background: var(--surface-hover);
+      border-color: rgba(59, 130, 246, 0.55);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .app-icon {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .app-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .app-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-desc-short {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 5px;
+    }
+
+    .app-meta {
+      font-size: 12px;
+      color: #7c8aa0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arrow-hint {
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .link-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.25);
+      background: var(--surface);
+    }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-app-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      background: #2b3549;
+    }
+
+    .detail-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #0d1119;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .detail-desc {
+      font-size: 14px;
+      color: #d6deeb;
+      margin-bottom: 20px;
+      line-height: 1.65;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-download {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-download:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #263044;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b0e14;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .sample-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #fbbf24;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-mark" aria-hidden="true">📺</span>
+        <span>TV STORE</span>
+      </div>
+      <span class="count-pill" id="appsCount">تطبيق واحد</span>
+    </header>
+
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="ابحث عن تطبيق..."
+        aria-label="ابحث عن تطبيق"
+      />
+    </div>
+
+    <main class="app-list" id="appList" aria-live="polite"></main>
+
+    <footer class="footer">
+      <span>تطبيقات مختارة لشاشات التلفزيون</span>
+      <button type="button" class="link-btn" id="openAddBtn">+ إضافة تطبيق</button>
+    </footer>
+  </div>
+
+  <!-- App Details Modal -->
+  <div class="backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalAppName">
+    <div class="modal">
+      <div class="modal-top">
+        <div class="modal-app-head">
+          <div class="app-icon" id="modalAppIcon"></div>
+          <div>
+            <h2 id="modalAppName" style="font-size: 20px; font-weight: 800;"></h2>
+            <div id="modalAppShort" style="font-size: 13px; color: var(--muted);"></div>
+          </div>
+        </div>
+        <button type="button" class="close-btn" data-close="detailModal" aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="detail-stats">
+        <span class="stat-chip" id="modalVersion"></span>
+        <span class="stat-chip" id="modalSize"></span>
+        <span class="stat-chip" id="modalDate"></span>
+      </div>
+
+      <p class="detail-desc" id="modalDesc"></p>
+
+      <a id="downloadLink" class="btn btn-download" href="#" target="_blank" rel="noopener noreferrer">
+        ⬇ تحميل التطبيق
+      </a>
+      <button type="button" class="btn btn-secondary" id="copyLinkBtn">نسخ رابط التحميل</button>
+      <div class="sample-note" id="sampleNote" style="display: none;">
+        هذا نموذج تجريبي — استبدل الرابط برابط ملف APK الخاص بك قبل مشاركة الموقع.
+      </div>
+    </div>
+  </div>
+
+  <!-- Add App Modal -->
+  <div class="backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal">
+      <div class="modal-top">
+        <h2 id="addModalTitle" style="font-size: 18px; font-weight: 800;">إضافة تطبيق للقائمة</h2>
+        <button type="button" class="close-btn" data-close="addModal" aria-label="إغلاق">×</button>
+      </div>
+      <form id="addForm">
+        <div class="form-group">
+          <label for="fName">اسم التطبيق</label>
+          <input id="fName" type="text" required placeholder="مثال: مشغل الفيديو" />
+        </div>
+        <div class="form-group">
+          <label for="fDesc">وصف مختصر</label>
+          <textarea id="fDesc" rows="2" placeholder="شنو يسوي هذا التطبيق؟"></textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label for="fVersion">الإصدار</label>
+            <input id="fVersion" type="text" placeholder="1.0.0" value="1.0.0" />
+          </div>
+          <div class="form-group">
+            <label for="fSize">الحجم</label>
+            <input id="fSize" type="text" placeholder="25 MB" value="25 MB" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fUrl">رابط التحميل المباشر (APK)</label>
+          <input id="fUrl" type="url" required placeholder="https://example.com/app.apk" />
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ في القائمة</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      // عدّل أو أضف تطبيقاتك هنا مباشرة قبل رفع الملف على GitHub Pages
+      var DEFAULT_APPS = [
+        {
+          id: "cinemana-leanback-4k",
+          name: "Cinemana Leanback 4K",
+          short: "تطبيق سينمانا لشاشات أندرويد TV",
+          desc: "نسخة سينمانا المخصصة للشاشات (Leanback) بجودة عالية وتحكم كامل بريموت التلفزيون.",
+          version: "1.0",
+          size: "13.4 MB",
+          updated: "2026",
+          icon: "🎬",
+          color: "linear-gradient(135deg, #e50914, #991b1b)",
+          downloadUrl: "https://github.com/MORASAKE/TV-STORE-/releases/download/V.10/CinemanaLeanback_4K.apk"
+        }
+      ];
+
+      var state = {
+        query: "",
+        customApps: [],
+        activeApp: null
+      };
+
+      try {
+        var saved = localStorage.getItem("tv_store_custom_apps");
+        if (saved) state.customApps = JSON.parse(saved) || [];
+      } catch (e) {}
+
+      function saveCustomApps() {
+        try {
+          localStorage.setItem("tv_store_custom_apps", JSON.stringify(state.customApps));
+        } catch (e) {}
+      }
+
+      function allApps() {
+        return state.customApps.concat(DEFAULT_APPS);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(function () {
+          t.classList.remove("show");
+        }, 2200);
+      }
+
+      function render() {
+        var q = state.query.trim().toLowerCase();
+        var filtered = allApps().filter(function (app) {
+          if (!q) return true;
+          var hay = (app.name + " " + app.short + " " + app.desc).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        document.getElementById("appsCount").textContent =
+          filtered.length + " " + (filtered.length === 1 ? "تطبيق" : "تطبيقات");
+
+        var list = document.getElementById("appList");
+        if (filtered.length === 0) {
+          list.innerHTML = '<div class="empty">ماكو تطبيق يطابق بحثك حالياً.</div>';
+          return;
+        }
+
+        list.innerHTML = filtered.map(function (app) {
+          return (
+            '<button type="button" class="app-card" data-id="' + escapeHtml(app.id) + '">' +
+              '<div class="app-icon" style="background:' + escapeHtml(app.color || "linear-gradient(135deg,#3b82f6,#1d4ed8)") + '">' +
+                escapeHtml(app.icon || "📱") +
+              '</div>' +
+              '<div class="app-info">' +
+                '<div class="app-name">' + escapeHtml(app.name) + '</div>' +
+                '<div class="app-desc-short">' + escapeHtml(app.short || app.desc) + '</div>' +
+                '<div class="app-meta">' +
+                  '<span>v' + escapeHtml(app.version) + '</span>' +
+                  '<span>•</span>' +
+                  '<span>' + escapeHtml(app.size) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<span class="arrow-hint" aria-hidden="true">‹</span>' +
+            '</button>'
+          );
+        }).join("");
+      }
+
+      function openDetail(id) {
+        var list = allApps();
+        var app = null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) {
+            app = list[i];
+            break;
+          }
+        }
+        if (!app) return;
+        state.activeApp = app;
+
+        var iconEl = document.getElementById("modalAppIcon");
+        iconEl.textContent = app.icon || "📱";
+        iconEl.style.background = app.color || "linear-gradient(135deg,#3b82f6,#1d4ed8)";
+
+        document.getElementById("modalAppName").textContent = app.name;
+        document.getElementById("modalAppShort").textContent = app.short || "تطبيق شاشة";
+        document.getElementById("modalVersion").textContent = "الإصدار: " + app.version;
+        document.getElementById("modalSize").textContent = "الحجم: " + app.size;
+        document.getElementById("modalDate").textContent = "التحديث: " + (app.updated || "2026");
+        document.getElementById("modalDesc").textContent = app.desc || "";
+
+        var dlBtn = document.getElementById("downloadLink");
+        var note = document.getElementById("sampleNote");
+        if (app.downloadUrl) {
+          dlBtn.setAttribute("href", app.downloadUrl);
+          dlBtn.setAttribute("download", "");
+          note.style.display = "none";
+        } else {
+          dlBtn.setAttribute("href", "#download-demo");
+          note.style.display = "block";
+        }
+
+        document.getElementById("detailModal").classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        state.query = e.target.value;
+        render();
+      });
+
+      document.getElementById("appList").addEventListener("click", function (e) {
+        var card = e.target.closest(".app-card");
+        if (card) openDetail(card.getAttribute("data-id"));
+      });
+
+      document.getElementById("downloadLink").addEventListener("click", function (e) {
+        if (!state.activeApp || !state.activeApp.downloadUrl) {
+          e.preventDefault();
+          showToast("هذا مثال — ضيف رابط APK حقيقي للتحميل");
+        }
+      });
+
+      document.getElementById("copyLinkBtn").addEventListener("click", function () {
+        var url = state.activeApp ? state.activeApp.downloadUrl : "";
+        if (!url) {
+          showToast("ماكو رابط مضاف لهذا التطبيق التجريبي");
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            showToast("تم نسخ رابط التحميل");
+          }).catch(function () {
+            fallbackCopy(url);
+          });
+        } else {
+          fallbackCopy(url);
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("تم نسخ رابط التحميل");
+        } catch (e) {
+          showToast("تعذّر النسخ تلقائياً");
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById("openAddBtn").addEventListener("click", function () {
+        document.getElementById("addModal").classList.add("open");
+      });
+
+      document.getElementById("addForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = document.getElementById("fName").value.trim();
+        var desc = document.getElementById("fDesc").value.trim();
+        var version = document.getElementById("fVersion").value.trim() || "1.0.0";
+        var size = document.getElementById("fSize").value.trim() || "غير محدد";
+        var url = document.getElementById("fUrl").value.trim();
+        if (!name || !url) return;
+
+        var newApp = {
+          id: "app-" + Date.now(),
+          name: name,
+          short: desc || "تطبيق مضاف",
+          desc: desc || "تطبيق جاهز للتحميل على الشاشة.",
+          version: version,
+          size: size,
+          updated: "2026",
+          icon: "⬇",
+          color: "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+          downloadUrl: url
+        };
+
+        state.customApps.unshift(newApp);
+        saveCustomApps();
+        document.getElementById("addForm").reset();
+        document.getElementById("fVersion").value = "1.0.0";
+        document.getElementById("fSize").value = "25 MB";
+        closeModal("addModal");
+        render();
+        showToast("تمت إضافة التطبيق للقائمة");
+      });
+
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-close]");
+        if (btn) {
+          closeModal(btn.getAttribute("data-close"));
+          return;
+        }
+        if (e.target.classList.contains("backdrop")) {
+          closeModal(e.target.id);
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeModal("detailModal");
+          closeModal("addModal");
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
