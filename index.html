@@ -1078,6 +1078,18 @@
     .dl-mini-btn.install:hover {
       background: var(--green-hover);
     }
+
+    .dl-inline-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .dl-inline-controls .dl-mini-btn {
+      padding: 10px 14px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
   </style>
 </head>
 <body>
@@ -1137,11 +1149,11 @@
 
       <div class="detail-action-wrap">
         <a id="downloadLink" class="btn btn-download" href="#" download target="_blank" rel="noopener noreferrer">
-          ⬇ تحميل التطبيق
+          تثبيت
         </a>
-        <div class="dl-status-box" id="dlStatusBox">
-          <div id="dlStatusText">بدأ تحميل التطبيق! راجع شريط إشعارات الجهاز أو قائمة التحميلات.</div>
-          <div class="dl-progress-track"><div class="dl-progress-bar"></div></div>
+        <div class="dl-inline-controls" id="dlInlineControls" style="display: none;">
+          <button type="button" class="dl-mini-btn pause" id="detailPauseBtn">⏸ إيقاف</button>
+          <button type="button" class="dl-mini-btn cancel" id="detailCancelBtn">✕ إلغاء</button>
         </div>
       </div>
     </section>
@@ -1220,10 +1232,69 @@
       }
 
       function getAppStatus(app) {
+        if (
+          app.packageName &&
+          typeof window.NativeDownloader !== "undefined" &&
+          window.NativeDownloader &&
+          typeof window.NativeDownloader.getInstalledVersion === "function"
+        ) {
+          var realVer = window.NativeDownloader.getInstalledVersion(app.packageName);
+          if (!realVer) return "none";
+          if (compareVersions(app.version, realVer) > 0) return "update";
+          return "installed";
+        }
         var savedVer = state.installed[app.id];
         if (!savedVer) return "none";
         if (compareVersions(app.version, savedVer) > 0) return "update";
         return "installed";
+      }
+
+      function findDownload(appId) {
+        for (var i = 0; i < state.downloads.length; i++) {
+          if (state.downloads[i].id === appId) return state.downloads[i];
+        }
+        return null;
+      }
+
+      function syncDetailButtons(app) {
+        if (!app) return;
+        var dlBtn = document.getElementById("downloadLink");
+        var inlineBox = document.getElementById("dlInlineControls");
+        var pauseBtn = document.getElementById("detailPauseBtn");
+        var dl = findDownload(app.id);
+
+        dlBtn.classList.remove("is-installed", "is-update");
+
+        if (dl && dl.status === "downloading") {
+          var pct = typeof dl.progress === "number" && dl.progress >= 0 ? dl.progress + "%" : "";
+          dlBtn.textContent = pct ? "جاري التحميل " + pct : "جاري التحميل...";
+          inlineBox.style.display = "flex";
+          pauseBtn.className = "dl-mini-btn pause";
+          pauseBtn.textContent = "⏸ إيقاف";
+          return;
+        }
+
+        if (dl && dl.status === "paused") {
+          var ppct = typeof dl.progress === "number" && dl.progress >= 0 ? " " + dl.progress + "%" : "";
+          dlBtn.textContent = "متوقف مؤقتاً" + ppct;
+          inlineBox.style.display = "flex";
+          pauseBtn.className = "dl-mini-btn resume";
+          pauseBtn.textContent = "▶ استئناف";
+          return;
+        }
+
+        inlineBox.style.display = "none";
+
+        var st = getAppStatus(app);
+        if (st === "update") {
+          dlBtn.classList.add("is-update");
+          dlBtn.textContent = "تحديث";
+        } else if (st === "installed") {
+          dlBtn.classList.add("is-installed");
+          dlBtn.textContent = "تثبيت";
+        } else {
+          dlBtn.textContent = "تثبيت";
+        }
       }
 
       try {
@@ -1379,6 +1450,7 @@
           state.downloads = state.downloads.filter(function (d) { return d.id !== info.id; });
           saveDownloads();
           renderDownloads();
+          if (state.activeApp && state.activeApp.id === info.id) syncDetailButtons(state.activeApp);
           return;
         }
         if (!item) return;
@@ -1398,32 +1470,14 @@
           if (!stillActive) iconBtn.classList.remove("is-downloading");
         }
 
+        if (info.status === "completed") {
+          state.installed[info.id] = item.version || (state.activeApp && state.activeApp.version) || "1.0";
+          saveInstalled();
+          render();
+          showToast("اكتمل تحميل " + item.name + " ✓");
+        }
         if (state.activeApp && state.activeApp.id === info.id) {
-          var box = document.getElementById("dlStatusBox");
-          var txt = document.getElementById("dlStatusText");
-          var btn = document.getElementById("downloadLink");
-          if (info.status === "downloading") {
-            box.classList.add("show");
-            txt.textContent = "جاري التحميل: " + (info.progress || 0) + "% (" + formatBytes(info.downloaded) + ")";
-            btn.textContent = "⏳ " + (info.progress || 0) + "% جاري التحميل";
-          } else if (info.status === "paused") {
-            box.classList.add("show");
-            txt.textContent = "تم إيقاف التحميل مؤقتاً عند " + (info.progress || 0) + "%";
-            btn.textContent = "▶ استئناف التحميل";
-          } else if (info.status === "completed") {
-            state.installed[info.id] = item.version || state.activeApp.version;
-            saveInstalled();
-            render();
-            box.classList.add("show");
-            txt.textContent = "اكتمل التحميل ✓ — جاري فتح التثبيت...";
-            btn.classList.add("is-installed");
-            btn.textContent = "📲 تثبيت التطبيق";
-            showToast("اكتمل تحميل " + item.name + " ✓");
-          } else if (info.status === "error") {
-            box.classList.add("show");
-            txt.textContent = "تعذّر التحميل — حاول مجدداً من زر التحميل.";
-            btn.textContent = "↻ إعادة التحميل";
-          }
+          syncDetailButtons(state.activeApp);
         }
       };
 
@@ -1541,20 +1595,8 @@
         document.getElementById("modalDesc").textContent = app.desc || "";
 
         state.activeApp = app;
-        var dlBtn = document.getElementById("downloadLink");
-        dlBtn.setAttribute("href", app.downloadUrl || "#");
-        dlBtn.classList.remove("is-installed", "is-update");
-        var st = getAppStatus(app);
-        if (st === "update") {
-          dlBtn.classList.add("is-update");
-          dlBtn.textContent = "↻ تحديث التطبيق (v" + app.version + ")";
-        } else if (st === "installed") {
-          dlBtn.classList.add("is-installed");
-          dlBtn.textContent = "✓ مثبّت (إعادة التحميل)";
-        } else {
-          dlBtn.textContent = "⬇ تحميل التطبيق";
-        }
-        document.getElementById("dlStatusBox").classList.remove("show");
+        document.getElementById("downloadLink").setAttribute("href", app.downloadUrl || "#");
+        syncDetailButtons(app);
         document.getElementById("homeView").style.display = "none";
         var dp = document.getElementById("detailPage");
         dp.style.setProperty("--app-glow", app.accentColor || "59, 130, 246");
@@ -1609,10 +1651,7 @@
             return;
           }
           recordDownload(cur);
-          btn.classList.remove("is-update", "is-installed");
-          btn.textContent = "⏳ 0% جاري التحميل";
-          document.getElementById("dlStatusBox").classList.add("show");
-          document.getElementById("dlStatusText").textContent = "جاري بدء التحميل...";
+          syncDetailButtons(cur);
           iconBtn.classList.add("is-downloading");
           showToast("بدأ تحميل " + cur.name);
           window.NativeDownloader.startDownload(cur.id, cur.downloadUrl);
@@ -1624,19 +1663,45 @@
         saveInstalled();
         recordDownload(cur);
         render();
-        btn.classList.remove("is-update", "is-installed");
-        btn.textContent = "⏳ جاري بدء التحميل...";
-        document.getElementById("dlStatusBox").classList.add("show");
+        syncDetailButtons(cur);
         showToast("بدأ تحميل " + cur.name);
         iconBtn.classList.add("is-downloading");
         clearTimeout(iconBtn._animTimer);
         iconBtn._animTimer = setTimeout(function () {
           iconBtn.classList.remove("is-downloading");
         }, 8000);
-        setTimeout(function () {
-          btn.classList.add("is-installed");
-          btn.textContent = "✓ مثبّت";
-        }, 1200);
+      });
+
+      document.getElementById("detailPauseBtn").addEventListener("click", function () {
+        if (!state.activeApp) return;
+        var dl = findDownload(state.activeApp.id);
+        if (!dl) return;
+        if (dl.status === "paused") {
+          dl.status = "downloading";
+          saveDownloads();
+          renderDownloads();
+          syncDetailButtons(state.activeApp);
+          if (hasNativeDownloader()) window.NativeDownloader.resumeDownload(dl.id, dl.url);
+          showToast("تم استئناف التحميل");
+        } else {
+          dl.status = "paused";
+          saveDownloads();
+          renderDownloads();
+          syncDetailButtons(state.activeApp);
+          if (hasNativeDownloader()) window.NativeDownloader.pauseDownload(dl.id);
+          showToast("تم الإيقاف المؤقت");
+        }
+      });
+
+      document.getElementById("detailCancelBtn").addEventListener("click", function () {
+        if (!state.activeApp) return;
+        var id = state.activeApp.id;
+        if (hasNativeDownloader()) window.NativeDownloader.cancelDownload(id);
+        state.downloads = state.downloads.filter(function (d) { return d.id !== id; });
+        saveDownloads();
+        renderDownloads();
+        syncDetailButtons(state.activeApp);
+        showToast("تم إلغاء التحميل");
       });
 
       document.getElementById("openDownloadsBtn").addEventListener("click", function () {
@@ -1682,6 +1747,7 @@
           state.downloads.splice(idx, 1);
           saveDownloads();
           renderDownloads();
+          if (state.activeApp && state.activeApp.id === item.id) syncDetailButtons(state.activeApp);
           showToast("تم إلغاء التحميل وإزالته من القائمة");
         }
       });
