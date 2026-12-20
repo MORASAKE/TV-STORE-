@@ -1184,6 +1184,44 @@
     .btn-download.is-paused .btn-fill {
       background: linear-gradient(90deg, #d97706, #f59e0b);
     }
+
+    /* شريط عدم الاتصال بالإنترنت */
+    .offline-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: 13px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .offline-banner.show {
+      display: flex;
+    }
+
+    .offline-retry {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .offline-retry:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
   </style>
 </head>
 <body>
@@ -1211,6 +1249,11 @@
         </button>
       </div>
     </header>
+
+    <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite">
+      <span>⚠ ماكو اتصال بالإنترنت</span>
+      <button type="button" class="offline-retry" id="offlineRetryBtn">إعادة فحص</button>
+    </div>
 
     <section id="homeView">
       <div class="search-expand" id="searchExpand">
@@ -1740,6 +1783,12 @@
 
       document.getElementById("downloadLink").addEventListener("click", function (e) {
         if (!state.activeApp || !state.activeApp.downloadUrl) return;
+        if (navigator.onLine === false) {
+          e.preventDefault();
+          updateOnlineStatus();
+          showToast("ماكو اتصال بالإنترنت — تأكد من الشبكة");
+          return;
+        }
         var cur = state.activeApp;
         var btn = this;
         var iconBtn = document.getElementById("openDownloadsBtn");
@@ -1896,6 +1945,32 @@
         }
       });
 
+      function updateOnlineStatus(notifyBackOnline) {
+        var banner = document.getElementById("offlineBanner");
+        if (!banner) return;
+        if (navigator.onLine === false) {
+          banner.classList.add("show");
+        } else {
+          var wasOffline = banner.classList.contains("show");
+          banner.classList.remove("show");
+          if (notifyBackOnline && wasOffline) {
+            showToast("رجع الاتصال بالإنترنت ✓");
+          }
+        }
+      }
+
+      window.addEventListener("offline", function () { updateOnlineStatus(false); });
+      window.addEventListener("online", function () { updateOnlineStatus(true); });
+      document.getElementById("offlineRetryBtn").addEventListener("click", function () {
+        updateOnlineStatus(true);
+        if (navigator.onLine === false) {
+          showToast("بعده ماكو اتصال بالإنترنت");
+        } else {
+          showToast("الاتصال شغال ✓");
+        }
+      });
+
+      updateOnlineStatus(false);
       renderDownloads();
       render();
     })();
