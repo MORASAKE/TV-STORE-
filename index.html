@@ -1584,7 +1584,10 @@
         });
         if (state.downloads.length > 20) state.downloads = state.downloads.slice(0, 20);
         saveDownloads();
-        renderDownloads();
+        document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) checkRealConnection(true);
+      });
+      renderDownloads();
       }
 
       window.onNativeDownloadUpdate = function (info) {
@@ -1783,10 +1786,11 @@
 
       document.getElementById("downloadLink").addEventListener("click", function (e) {
         if (!state.activeApp || !state.activeApp.downloadUrl) return;
-        if (navigator.onLine === false) {
+        if (navigator.onLine === false || !isReallyOnline) {
           e.preventDefault();
-          updateOnlineStatus();
+          applyBanner(false, false);
           showToast("ماكو اتصال بالإنترنت — تأكد من الشبكة");
+          checkRealConnection(true);
           return;
         }
         var cur = state.activeApp;
@@ -1945,10 +1949,13 @@
         }
       });
 
-      function updateOnlineStatus(notifyBackOnline) {
+      var isReallyOnline = navigator.onLine !== false;
+
+      function applyBanner(online, notifyBackOnline) {
         var banner = document.getElementById("offlineBanner");
+        isReallyOnline = online;
         if (!banner) return;
-        if (navigator.onLine === false) {
+        if (!online) {
           banner.classList.add("show");
         } else {
           var wasOffline = banner.classList.contains("show");
@@ -1959,18 +1966,47 @@
         }
       }
 
-      window.addEventListener("offline", function () { updateOnlineStatus(false); });
-      window.addEventListener("online", function () { updateOnlineStatus(true); });
-      document.getElementById("offlineRetryBtn").addEventListener("click", function () {
-        updateOnlineStatus(true);
+      function checkRealConnection(notify, cb) {
         if (navigator.onLine === false) {
-          showToast("بعده ماكو اتصال بالإنترنت");
-        } else {
-          showToast("الاتصال شغال ✓");
+          applyBanner(false, notify);
+          if (cb) cb(false);
+          return;
         }
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          applyBanner(false, notify);
+          if (cb) cb(false);
+        }, 3000);
+        var pingUrl = window.location.href.split("#")[0].split("?")[0] + "?_ping=" + Date.now();
+        fetch(pingUrl, { method: "HEAD", cache: "no-store" })
+          .then(function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            applyBanner(true, notify);
+            if (cb) cb(true);
+          })
+          .catch(function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            applyBanner(false, notify);
+            if (cb) cb(false);
+          });
+      }
+
+      window.addEventListener("offline", function () { applyBanner(false, false); });
+      window.addEventListener("online", function () { checkRealConnection(true); });
+      document.getElementById("offlineRetryBtn").addEventListener("click", function () {
+        checkRealConnection(true, function (ok) {
+          showToast(ok ? "الاتصال شغال ✓" : "بعده ماكو اتصال بالإنترنت");
+        });
       });
 
-      updateOnlineStatus(false);
+      // Check immediately on open and periodically if offline
+      checkRealConnection(false);
       renderDownloads();
       render();
     })();
