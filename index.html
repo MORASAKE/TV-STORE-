@@ -2005,10 +2005,66 @@
         });
       });
 
+      function loadRemoteApps() {
+        var url = "apps.json?_t=" + Date.now();
+        fetch(url, { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (remote) {
+            if (!Array.isArray(remote) || remote.length === 0) return;
+            var changed = false;
+            var newItems = [];
+            for (var i = 0; i < remote.length; i++) {
+              var it = remote[i];
+              if (!it || (!it.url && !it.downloadUrl)) continue;
+              var pkg = it.package || it.packageName || "";
+              var mapped = {
+                id: pkg || String(it.name || "app-" + i).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                packageName: pkg,
+                name: it.name || pkg || "App",
+                short: it.desc || (it.version ? "الإصدار v" + it.version : "تطبيق أندرويد"),
+                desc: it.desc || "تطبيق مرفوع عبر إدارة TV STORE.",
+                version: String(it.version || "1.0"),
+                size: it.size || "",
+                updated: "2026",
+                isNew: true,
+                accentColor: "59, 130, 246",
+                image: it.icon || it.image || "",
+                icon: "APK",
+                color: "linear-gradient(135deg, #2563eb, #1e40af)",
+                downloadUrl: it.url || it.downloadUrl
+              };
+              var existIdx = -1;
+              for (var j = 0; j < APPS.length; j++) {
+                if ((pkg && (APPS[j].packageName === pkg || APPS[j].id === pkg)) ||
+                    (APPS[j].downloadUrl && APPS[j].downloadUrl === mapped.downloadUrl)) {
+                  existIdx = j;
+                  break;
+                }
+              }
+              if (existIdx >= 0) {
+                APPS[existIdx] = Object.assign({}, APPS[existIdx], mapped);
+                changed = true;
+              } else {
+                newItems.push(mapped);
+                changed = true;
+              }
+            }
+            if (newItems.length > 0) {
+              APPS = newItems.concat(APPS);
+            }
+            if (changed) {
+              render();
+              if (state.activeApp) syncDetailButtons(state.activeApp);
+            }
+          })
+          .catch(function () {});
+      }
+
       // Check immediately on open and periodically if offline
       checkRealConnection(false);
       renderDownloads();
       render();
+      loadRemoteApps();
     })();
   </script>
 </body>
