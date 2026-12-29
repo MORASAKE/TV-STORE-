@@ -1,5 +1,14 @@
 [
   {
+    "name": "Plasma 4K",
+    "package": "com.zaidjr.plasma4k",
+    "version": "2.7",
+    "size": "١٣٫٧ MB",
+    "url": "https:\/\/github.com\/MORASAKE\/TV-STORE-\/releases\/download\/V.10\/Plasma.apk",
+    "icon": "https:\/\/morasake.github.io\/TV-STORE-\/icons\/com.zaidjr.plasma4k.png",
+    "desc": ""
+  },
+  {
     "name": "GENRAL TV",
     "package": "com.genraltvpro.app",
     "version": "2.19",
